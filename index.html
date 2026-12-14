@@ -30279,4 +30279,46 @@ a.validateT);k(window,"resize",a.saveViewportOffsetT);a.count=0;a.elements.lengt
 })();
 
 </script>
+
+<!-- Native mobile video controls: prefer the browser/device default player UI. -->
+<style id="mlbd-native-player-style">
+  #mlbdInlinePlayer video, video#mlbdInlinePlayer {
+    width:100% !important; height:auto !important; max-width:100% !important;
+    display:block !important; object-fit:contain !important;
+    background:#000 !important;
+  }
+</style>
+<script id="mlbd-native-player-init">
+(function () {
+  'use strict';
+  function useNativeControls(root) {
+    root = root || document;
+    var videos = [];
+    if (root.matches && root.matches('video')) videos.push(root);
+    if (root.querySelectorAll) videos = videos.concat(Array.prototype.slice.call(root.querySelectorAll('video')));
+    videos.forEach(function (video) {
+      video.controls = true;
+      video.setAttribute('controls', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.removeAttribute('disablepictureinpicture');
+      video.style.width = '100%';
+      video.style.height = 'auto';
+      video.style.maxWidth = '100%';
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { useNativeControls(); });
+  } else { useNativeControls(); }
+  if (window.MutationObserver) {
+    new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        Array.prototype.forEach.call(record.addedNodes || [], function (node) {
+          if (node.nodeType === 1) useNativeControls(node);
+        });
+      });
+    }).observe(document.documentElement, { childList:true, subtree:true });
+  }
+})();
+</script>
 </body></html>
